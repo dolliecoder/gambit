@@ -72,9 +72,19 @@ class NodeChildren:
         if isinstance(action, int):
             if self.parent.deref().GetInfoset() == cython.cast(c_GameInfoset, NULL):
                 raise IndexError("Index out of range")
-            return Node.wrap(self.parent.deref().GetChild(
-                self.parent.deref().GetInfoset().deref().GetAction(action + 1)
-            ))
+
+            infoset = self.parent.deref().GetInfoset().deref()
+            num_actions = infoset.GetActions().size()
+
+            # Prevent negative indexing and unsigned wraparound into C++
+            if action < 0 or action >= num_actions:
+                raise IndexError("Index out of range")
+
+            return Node.wrap(
+                self.parent.deref().GetChild(
+                    infoset.GetAction(action + 1)
+                )
+            )
         raise TypeError(f"Index must be int, str, or Action, not {action.__class__.__name__}")
 
 

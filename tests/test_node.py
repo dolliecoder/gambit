@@ -799,6 +799,13 @@ def test_node_children_other_infoset_action():
     with pytest.raises(ValueError):
         _ = game.root.children[game.root.children[0].infoset.actions["Bet"]]
 
+def test_node_children_negative_index_raises_indexerror():
+    game = gbt.Game.new_tree(players=["P1", "P2"])
+    game.append_move(game.root, game.players[0], ["A", "B"])
+    children = game.root.children
+
+    with pytest.raises(IndexError):
+        _ = children[-1]
 
 @pytest.mark.parametrize(
     "game_obj",
